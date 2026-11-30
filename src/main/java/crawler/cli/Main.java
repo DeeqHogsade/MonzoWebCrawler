@@ -106,8 +106,12 @@ public final class Main {
         out.println("─────────────────────────────────────");
         out.println(truncated ? "Crawl stopped at the page limit." : "Crawl complete!");
         out.println("  Total pages: " + total);
-        out.println("  Successful: " + counts.getOrDefault(PageResult.Outcome.VISITED, 0L));
-        out.println("  Failed: " + counts.getOrDefault(PageResult.Outcome.FAILED, 0L));
+        boolean useColour = out == System.out && System.console() != null;
+        String green = useColour ? "\u001B[32m" : "";
+        String red = useColour ? "\u001B[31m" : "";
+        String reset = useColour ? "\u001B[0m" : "";
+        out.println(green + "  Successful: " + counts.getOrDefault(PageResult.Outcome.VISITED, 0L) + reset);
+        out.println(red + "  Failed: " + counts.getOrDefault(PageResult.Outcome.FAILED, 0L) + reset);
         if (counts.containsKey(PageResult.Outcome.REDIRECT)) {
             out.println("  Redirected: " + counts.get(PageResult.Outcome.REDIRECT));
         }
