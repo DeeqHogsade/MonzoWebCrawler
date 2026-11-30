@@ -30,6 +30,36 @@ src/
 
 For a crawl starting at `crawlme.monzo.com`, a link to `community.monzo.com` can appear in the output. It never enters the fetch queue. The same hostname check applies to redirect targets before the crawler requests them.
 
+```mermaid
+flowchart TD
+    A(["Start URL"]) --> B
+
+    subgraph Coordinator["Crawler Coordinator - Single Owner of State"]
+        B["Schedule work and process results"]
+        Q[("Pending URLs - FIFO Queue")]
+        S[("Seen URLs - HashSet")]
+        I["In-flight task count"]
+
+        B <-->|Enqueue / Dequeue| Q
+        B <-->|Check / Mark Seen| S
+        B <-->|Track Active Tasks| I
+    end
+
+    B -->|"Submit up to N tasks"| W
+
+    subgraph Workers["Bounded Worker Execution"]
+        W["Fixed Thread Pool"]
+        W --> F["HTTP Page Fetcher"]
+        F --> P["HTML Link Extractor"]
+        P --> R["Page Result"]
+    end
+
+    R -->|"Next completed task"| B
+
+    B -->|"Print URL and discovered links"| O["Console Output"]
+    B -->|"Pending empty AND In-flight = 0"| D(["Crawl Complete"])
+```
+
 | Component | Responsibility |
 |---|---|
 | [CLI](src/main/java/crawler/cli/Main.java) | Validates the start URL, prints results as they arrive, and counts outcomes. |
