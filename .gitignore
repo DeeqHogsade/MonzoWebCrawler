@@ -1,0 +1,16 @@
+# Maven build output and test reports
+/target/
+
+# Visual Studio files
+/.idea/
+/.vscode/
+*.iml
+/.classpath
+/.project
+/.settings/
+*.swp
+
+# OS metadata and local logs
+.DS_Store
+Thumbs.db
+*.log
